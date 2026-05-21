@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}My Posts — {% if site_settings %}{{ site_settings.system_name }}{% else %}Campus Lost & Found{% endif %}{% endblock %}
+{% block nav_myposts %}active{% endblock %}
+{% block page_title %}My Posts{% endblock %}
+
+{% block top_actions %}
+<a href="{% url 'items:post_item' %}" class="btn btn-primary btn-sm">
+    <i data-lucide="plus" style="width:16px;height:16px;"></i> Post New Item
+</a>
+{% endblock %}
+
+{% block content %}
+{% if page_obj %}
+<div class="table-card">
+    <table class="data-table" id="my-posts-table">
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Date Found</th>
+                <th>Status</th>
+                <th>Posted</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in page_obj %}
+            <tr class="clickable-row" onclick="window.location='{% url 'items:item_detail' item.pk %}'">
+                <td>
+                    <div class="table-item-name">
+                        {% if item.image %}
+                        <img src="{{ item.image.url }}" alt="" class="table-thumb">
+                        {% else %}
+                        <div class="table-thumb-placeholder">
+                            <i data-lucide="package" style="width:16px;height:16px;"></i>
+                        </div>
+                        {% endif %}
+                        <span>{{ item.item_name }}</span>
+                    </div>
+                </td>
+                <td>{{ item.category|default:"—" }}</td>
+                <td>{{ item.location_found|default:"—" }}</td>
+                <td>{{ item.date_found|date:"M d, Y" }}</td>
+                <td><span class="status-pill status-{{ item.status }}">{{ item.status_label }}</span></td>
+                <td>{{ item.created_at|date:"M d, Y" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}" class="page-link"><i data-lucide="chevron-left" style="width:16px;height:16px;"></i> Prev</a>
+    {% endif %}
+    <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="page-link">Next <i data-lucide="chevron-right" style="width:16px;height:16px;"></i></a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+    <i data-lucide="package-open" style="width:48px;height:48px;"></i>
+    <h3>No posts yet</h3>
+    <p>You haven't posted any found items. Found something on campus?</p>
+    <a href="{% url 'items:post_item' %}" class="btn btn-primary">Post Your First Item</a>
+</div>
+{% endif %}
+{% endblock %}

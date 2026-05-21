@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Claims — {% if site_settings %}{{ site_settings.system_name }}{% else %}Campus Lost & Found{% endif %}{% endblock %}
+{% block nav_admin_claims %}active{% endblock %}
+{% block page_title %}Manage Claims{% endblock %}
+
+{% block content %}
+<!-- Filter -->
+<div class="manage-toolbar">
+    <form method="GET" class="toolbar-search">
+        <select name="status" class="filter-select" onchange="this.form.submit()">
+            <option value="">All Statuses</option>
+            <option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="approved" {% if selected_status == 'approved' %}selected{% endif %}>Approved</option>
+            <option value="rejected" {% if selected_status == 'rejected' %}selected{% endif %}>Rejected</option>
+        </select>
+    </form>
+</div>
+
+{% if page_obj %}
+<div class="claims-admin-list">
+    {% for claim in page_obj %}
+    <div class="claim-admin-card">
+        <div class="claim-admin-header">
+            <div class="claim-admin-item">
+                {% if claim.item.image %}
+                <img src="{{ claim.item.image.url }}" alt="" class="table-thumb">
+                {% else %}
+                <div class="table-thumb-placeholder"><i data-lucide="package" style="width:16px;height:16px;"></i></div>
+                {% endif %}
+                <div>
+                    <h3>{{ claim.item.item_name }}</h3>
+                    <span class="claim-admin-sub">Item status: <span class="status-pill status-{{ claim.item.status }}">{{ claim.item.status_label }}</span></span>
+                </div>
+            </div>
+            <span class="status-pill status-claim-{{ claim.status }}">{{ claim.get_status_display }}</span>
+        </div>
+
+        <div class="claim-admin-body">
+            <div class="claim-admin-detail">
+                <span class="meta-label">Claimant</span>
+                <span class="meta-value">{{ claim.claimant.full_name }} ({{ claim.claimant.email }})</span>
+            </div>
+            <div class="claim-admin-detail">
+                <span class="meta-label">Proof of Ownership</span>
+                <p class="meta-value">{{ claim.proof_description }}</p>
+            </div>
+            {% if claim.proof_image %}
+            <div class="claim-admin-detail">
+                <span class="meta-label">Evidence Photo</span>
+                <img src="{{ claim.proof_image.url }}" alt="Proof" class="claim-proof-img">
+            </div>
+            {% endif %}
+            <div class="claim-admin-detail">
+                <span class="meta-label">Submitted</span>
+                <span class="meta-value">{{ claim.created_at|date:"M d, Y · h:i A" }}</span>
+            </div>
+            {% if claim.admin_remarks %}
+            <div class="claim-admin-detail">
+                <span class="meta-label">Admin Remarks</span>
+                <p class="meta-value">{{ claim.admin_remarks }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if claim.status == 'pending' %}
+        <div class="claim-admin-actions">
+            <form method="POST" action="{% url 'dashboard:admin_claim_action' claim.pk 'approve' %}" class="inline-form">
+                {% csrf_token %}
+                <input type="text" name="remarks" placeholder="Add remarks (optional)..." class="remarks-input">
+                <button type="submit" class="btn btn-sm btn-success">
+                    <i data-lucide="check" style="width:14px;height:14px;"></i> Approve
+                </button>
+            </form>
+            <form method="POST" action="{% url 'dashboard:admin_claim_action' claim.pk 'reject' %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-danger">
+                    <i data-lucide="x" style="width:14px;height:14px;"></i> Reject
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&status={{ selected_status|default:'' }}" class="page-link"><i data-lucide="chevron-left" style="width:16px;height:16px;"></i> Prev</a>{% endif %}
+    <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&status={{ selected_status|default:'' }}" class="page-link">Next <i data-lucide="chevron-right" style="width:16px;height:16px;"></i></a>{% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+    <i data-lucide="clipboard-x" style="width:48px;height:48px;"></i>
+    <h3>No claims found</h3>
+    <p>{% if selected_status %}No {{ selected_status }} claims.{% else %}No claim requests have been submitted yet.{% endif %}</p>
+</div>
+{% endif %}
+{% endblock %}

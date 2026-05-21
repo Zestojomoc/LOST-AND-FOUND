@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}My Claims — {% if site_settings %}{{ site_settings.system_name }}{% else %}Campus Lost & Found{% endif %}{% endblock %}
+{% block nav_myclaims %}active{% endblock %}
+{% block page_title %}My Claims{% endblock %}
+
+{% block content %}
+{% if page_obj %}
+<div class="claims-list">
+    {% for claim in page_obj %}
+    <div class="claim-card">
+        <div class="claim-card-left">
+            <div class="claim-item-thumb">
+                {% if claim.item.image %}
+                <img src="{{ claim.item.image.url }}" alt="{{ claim.item.item_name }}">
+                {% else %}
+                <div class="item-card-placeholder" style="width:60px;height:60px;border-radius:10px;">
+                    <i data-lucide="package" style="width:24px;height:24px;"></i>
+                </div>
+                {% endif %}
+            </div>
+            <div class="claim-card-info">
+                <h3><a href="{% url 'items:item_detail' claim.item.pk %}">{{ claim.item.item_name }}</a></h3>
+                <p class="claim-card-proof">{{ claim.proof_description|truncatewords:20 }}</p>
+                <span class="claim-card-date">Submitted {{ claim.created_at|date:"M d, Y · h:i A" }}</span>
+            </div>
+        </div>
+        <div class="claim-card-right">
+            <span class="status-pill status-claim-{{ claim.status }}">{{ claim.get_status_display }}</span>
+            {% if claim.admin_remarks %}
+            <div class="claim-remarks">
+                <span class="remarks-label">Admin remarks:</span>
+                <p>{{ claim.admin_remarks }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}" class="page-link"><i data-lucide="chevron-left" style="width:16px;height:16px;"></i> Prev</a>
+    {% endif %}
+    <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="page-link">Next <i data-lucide="chevron-right" style="width:16px;height:16px;"></i></a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+    <i data-lucide="clipboard-x" style="width:48px;height:48px;"></i>
+    <h3>No claims yet</h3>
+    <p>You haven't submitted any claim requests. Browse found items and claim yours!</p>
+    <a href="{% url 'items:browse_items' %}" class="btn btn-primary">Browse Items</a>
+</div>
+{% endif %}
+{% endblock %}

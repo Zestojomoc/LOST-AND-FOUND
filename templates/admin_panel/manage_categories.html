@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Categories — {% if site_settings %}{{ site_settings.system_name }}{% else %}Campus Lost & Found{% endif %}{% endblock %}
+{% block nav_admin_cats %}active{% endblock %}
+{% block page_title %}Manage Categories{% endblock %}
+
+{% block content %}
+<div class="manage-split">
+    <!-- Add Category Form -->
+    <div class="card manage-form-card">
+        <div class="card-header">
+            <h2 class="card-title">Add Category</h2>
+        </div>
+        <form method="POST" class="inline-add-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add">
+            <div class="form-group">
+                <label for="category-name"><i data-lucide="tag" style="width:16px;height:16px;"></i> Category Name</label>
+                {{ form.name }}
+                {% if form.name.errors %}<span class="field-error">{{ form.name.errors.0 }}</span>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">
+                <i data-lucide="plus" style="width:16px;height:16px;"></i> Add Category
+            </button>
+        </form>
+    </div>
+
+    <!-- Categories List -->
+    <div class="card manage-list-card">
+        <div class="card-header">
+            <h2 class="card-title">All Categories</h2>
+            <span class="badge">{{ categories|length }}</span>
+        </div>
+        {% if categories %}
+        <div class="manage-list">
+            {% for cat in categories %}
+            <div class="manage-list-item">
+                <div class="manage-list-info">
+                    <span class="manage-list-name">{{ cat.name }}</span>
+                    <span class="manage-list-count">{{ cat.item_count }} item{{ cat.item_count|pluralize }}</span>
+                </div>
+                <form method="POST" class="inline-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="category_id" value="{{ cat.id }}">
+                    <button type="submit" class="btn btn-xs btn-danger-outline" onclick="return confirm('Delete category \'{{ cat.name }}\'?')">
+                        <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state-sm">
+            <p>No categories yet. Add one above.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

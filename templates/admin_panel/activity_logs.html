@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Activity Logs — {% if site_settings %}{{ site_settings.system_name }}{% else %}Campus Lost & Found{% endif %}{% endblock %}
+{% block nav_admin_logs %}active{% endblock %}
+{% block page_title %}Activity Logs{% endblock %}
+
+{% block content %}
+<div class="manage-toolbar">
+    <form method="GET" class="toolbar-search">
+        <div class="search-input-wrap">
+            <i data-lucide="search" style="width:18px;height:18px;"></i>
+            <input type="text" name="q" value="{{ query }}" placeholder="Search activity logs..." class="search-input">
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm"><i data-lucide="search" style="width:15px;height:15px;"></i> Search</button>
+    </form>
+</div>
+
+{% if page_obj %}
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Timestamp</th>
+                <th>Action</th>
+                <th>User</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in page_obj %}
+            <tr>
+                <td><span class="log-time">{{ log.created_at|date:"M d, Y · h:i A" }}</span></td>
+                <td><span class="log-action-badge">{{ log.action }}</span></td>
+                <td>{{ log.user.full_name|default:"System" }}</td>
+                <td class="log-desc">{{ log.description|truncatewords:20 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ query }}" class="page-link"><i data-lucide="chevron-left" style="width:16px;height:16px;"></i> Prev</a>{% endif %}
+    <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ query }}" class="page-link">Next <i data-lucide="chevron-right" style="width:16px;height:16px;"></i></a>{% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+    <i data-lucide="activity" style="width:48px;height:48px;"></i>
+    <h3>No activity logs</h3>
+    <p>{% if query %}No logs matching "{{ query }}".{% else %}Activity will appear here as users interact with the system.{% endif %}</p>
+</div>
+{% endif %}
+{% endblock %}

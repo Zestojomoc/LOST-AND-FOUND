@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Items — {% if site_settings %}{{ site_settings.system_name }}{% else %}Campus Lost & Found{% endif %}{% endblock %}
+{% block nav_admin_items %}active{% endblock %}
+{% block page_title %}Manage Items{% endblock %}
+
+{% block content %}
+<!-- Search & Filter -->
+<div class="manage-toolbar">
+    <form method="GET" class="toolbar-search">
+        <div class="search-input-wrap">
+            <i data-lucide="search" style="width:18px;height:18px;"></i>
+            <input type="text" name="q" value="{{ query }}" placeholder="Search items..." class="search-input">
+        </div>
+        <select name="status" class="filter-select" onchange="this.form.submit()">
+            <option value="">All Statuses</option>
+            <option value="pending_approval" {% if selected_status == 'pending_approval' %}selected{% endif %}>Pending Approval</option>
+            <option value="available" {% if selected_status == 'available' %}selected{% endif %}>Available</option>
+            <option value="pending_claim" {% if selected_status == 'pending_claim' %}selected{% endif %}>Pending Claim</option>
+            <option value="returned" {% if selected_status == 'returned' %}selected{% endif %}>Returned</option>
+            <option value="rejected" {% if selected_status == 'rejected' %}selected{% endif %}>Rejected</option>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm"><i data-lucide="search" style="width:15px;height:15px;"></i> Search</button>
+    </form>
+</div>
+
+{% if page_obj %}
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Finder</th>
+                <th>Date Found</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in page_obj %}
+            <tr>
+                <td>
+                    <div class="table-item-name">
+                        {% if item.image %}
+                        <img src="{{ item.image.url }}" alt="" class="table-thumb">
+                        {% else %}
+                        <div class="table-thumb-placeholder"><i data-lucide="package" style="width:16px;height:16px;"></i></div>
+                        {% endif %}
+                        <span>{{ item.item_name }}</span>
+                    </div>
+                </td>
+                <td>{{ item.category|default:"—" }}</td>
+                <td>{{ item.location_found|default:"—" }}</td>
+                <td>{{ item.finder.full_name }}</td>
+                <td>{{ item.date_found|date:"M d, Y" }}</td>
+                <td><span class="status-pill status-{{ item.status }}">{{ item.status_label }}</span></td>
+                <td>
+                    <div class="action-btns">
+                        {% if item.status == 'pending_approval' %}
+                        <a href="{% url 'dashboard:admin_item_action' item.pk 'approve' %}" class="btn btn-xs btn-success" title="Approve">
+                            <i data-lucide="check" style="width:14px;height:14px;"></i>
+                        </a>
+                        <a href="{% url 'dashboard:admin_item_action' item.pk 'reject' %}" class="btn btn-xs btn-danger" title="Reject">
+                            <i data-lucide="x" style="width:14px;height:14px;"></i>
+                        </a>
+                        {% endif %}
+                        {% if item.status == 'available' or item.status == 'pending_claim' %}
+                        <a href="{% url 'dashboard:admin_item_action' item.pk 'mark_returned' %}" class="btn btn-xs btn-outline" title="Mark Returned">
+                            <i data-lucide="check-circle" style="width:14px;height:14px;"></i>
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'dashboard:admin_item_action' item.pk 'delete' %}" class="btn btn-xs btn-danger-outline" title="Delete" onclick="return confirm('Delete this item?')">
+                            <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ query }}&status={{ selected_status|default:'' }}" class="page-link"><i data-lucide="chevron-left" style="width:16px;height:16px;"></i> Prev</a>{% endif %}
+    <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ query }}&status={{ selected_status|default:'' }}" class="page-link">Next <i data-lucide="chevron-right" style="width:16px;height:16px;"></i></a>{% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+    <i data-lucide="package-open" style="width:48px;height:48px;"></i>
+    <h3>No items found</h3>
+    <p>{% if query %}No results matching "{{ query }}".{% else %}No items have been posted yet.{% endif %}</p>
+</div>
+{% endif %}
+{% endblock %}

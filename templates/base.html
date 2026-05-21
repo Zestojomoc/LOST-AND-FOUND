@@ -1,0 +1,169 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="{% if site_settings %}{{ site_settings.theme_mode }}{% else %}light{% endif %}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Campus Lost & Found — Report found items, search for lost belongings, and submit claim requests easily.">
+    <title>{% block title %}{% if site_settings %}{{ site_settings.system_name }}{% else %}Campus Lost & Found{% endif %}{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <!-- Dynamic CSS Variables from SiteSettings -->
+    <style>
+        :root {
+            --primary: {% if site_settings %}{{ site_settings.primary_color }}{% else %}#4A6741{% endif %};
+            --accent: {% if site_settings %}{{ site_settings.accent_color }}{% else %}#D4A574{% endif %};
+            --bg: {% if site_settings %}{{ site_settings.background_color }}{% else %}#F5F0EB{% endif %};
+            --text: {% if site_settings %}{{ site_settings.text_color }}{% else %}#2D3436{% endif %};
+        }
+    </style>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Toast Messages -->
+    {% if messages %}
+    <div class="toast-container" id="toast-container">
+        {% for message in messages %}
+        <div class="toast toast-{{ message.tags }}" role="alert">
+            <div class="toast-icon">
+                {% if message.tags == 'success' %}
+                <i data-lucide="check-circle"></i>
+                {% elif message.tags == 'error' %}
+                <i data-lucide="alert-circle"></i>
+                {% elif message.tags == 'warning' %}
+                <i data-lucide="alert-triangle"></i>
+                {% else %}
+                <i data-lucide="info"></i>
+                {% endif %}
+            </div>
+            <span class="toast-message">{{ message }}</span>
+            <button class="toast-close" onclick="this.parentElement.remove()">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block body %}
+    {% if user.is_authenticated %}
+    <!-- App Layout with Sidebar -->
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    {% if site_settings and site_settings.logo %}
+                    <img src="{{ site_settings.logo.url }}" alt="Logo" class="logo-img">
+                    {% else %}
+                    <div class="logo-icon">
+                        <i data-lucide="search" style="width:22px;height:22px;"></i>
+                    </div>
+                    {% endif %}
+                    <span class="logo-text">{% if site_settings %}{{ site_settings.system_name }}{% else %}Campus L&F{% endif %}</span>
+                </div>
+                <button class="sidebar-close" id="sidebar-close">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                {% if user.role == 'student' %}
+                <a href="{% url 'items:student_dashboard' %}" class="nav-link {% block nav_dashboard %}{% endblock %}">
+                    <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+                </a>
+                <a href="{% url 'items:browse_items' %}" class="nav-link {% block nav_browse %}{% endblock %}">
+                    <i data-lucide="search"></i><span>Browse Items</span>
+                </a>
+                <a href="{% url 'items:post_item' %}" class="nav-link {% block nav_post %}{% endblock %}">
+                    <i data-lucide="plus-circle"></i><span>Post Found Item</span>
+                </a>
+                <a href="{% url 'items:my_posts' %}" class="nav-link {% block nav_myposts %}{% endblock %}">
+                    <i data-lucide="package"></i><span>My Posts</span>
+                </a>
+                <a href="{% url 'items:my_claims' %}" class="nav-link {% block nav_myclaims %}{% endblock %}">
+                    <i data-lucide="clipboard-list"></i><span>My Claims</span>
+                </a>
+                {% elif user.role == 'admin' %}
+                <a href="{% url 'dashboard:admin_dashboard' %}" class="nav-link {% block nav_admin_dash %}{% endblock %}">
+                    <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+                </a>
+                <a href="{% url 'dashboard:manage_items' %}" class="nav-link {% block nav_admin_items %}{% endblock %}">
+                    <i data-lucide="package"></i><span>Manage Items</span>
+                </a>
+                <a href="{% url 'dashboard:manage_claims' %}" class="nav-link {% block nav_admin_claims %}{% endblock %}">
+                    <i data-lucide="clipboard-check"></i><span>Manage Claims</span>
+                </a>
+                <a href="{% url 'dashboard:manage_users' %}" class="nav-link {% block nav_admin_users %}{% endblock %}">
+                    <i data-lucide="users"></i><span>Manage Users</span>
+                </a>
+                <a href="{% url 'dashboard:manage_categories' %}" class="nav-link {% block nav_admin_cats %}{% endblock %}">
+                    <i data-lucide="tag"></i><span>Categories</span>
+                </a>
+                <a href="{% url 'dashboard:manage_locations' %}" class="nav-link {% block nav_admin_locs %}{% endblock %}">
+                    <i data-lucide="map-pin"></i><span>Locations</span>
+                </a>
+                <a href="{% url 'dashboard:activity_logs' %}" class="nav-link {% block nav_admin_logs %}{% endblock %}">
+                    <i data-lucide="activity"></i><span>Activity Logs</span>
+                </a>
+                <a href="{% url 'dashboard:appearance_settings' %}" class="nav-link {% block nav_admin_appearance %}{% endblock %}">
+                    <i data-lucide="palette"></i><span>Appearance</span>
+                </a>
+                {% endif %}
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="user-avatar">
+                        {{ user.full_name|make_list|first|default:"U" }}
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">{{ user.full_name }}</span>
+                        <span class="user-role">{{ user.get_role_display }}</span>
+                    </div>
+                </div>
+                <a href="{% url 'accounts:logout' %}" class="nav-link logout-link">
+                    <i data-lucide="log-out"></i><span>Log Out</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <button class="menu-toggle" id="menu-toggle">
+                    <i data-lucide="menu"></i>
+                </button>
+                <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+                <div class="top-bar-actions">
+                    {% block top_actions %}{% endblock %}
+                </div>
+            </header>
+            <div class="content-area">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    {% else %}
+    <!-- Public pages (no sidebar) -->
+    {% block public_content %}{% endblock %}
+    {% endif %}
+    {% endblock %}
+
+    <script src="{% static 'js/main.js' %}"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

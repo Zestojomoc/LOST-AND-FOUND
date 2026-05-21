@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Log In — {% if site_settings %}{{ site_settings.system_name }}{% else %}Campus Lost & Found{% endif %}{% endblock %}
+
+{% block body %}
+<div class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <a href="{% url 'landing' %}" class="auth-logo">
+                    {% if site_settings and site_settings.logo %}
+                    <img src="{{ site_settings.logo.url }}" alt="Logo" class="logo-img">
+                    {% else %}
+                    <div class="logo-icon">
+                        <i data-lucide="search" style="width:24px;height:24px;"></i>
+                    </div>
+                    {% endif %}
+                </a>
+                <h1>Welcome Back</h1>
+                <p>Log in to your account to continue</p>
+            </div>
+
+            <form method="POST" class="auth-form" id="login-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {% for error in form.non_field_errors %}
+                    <p class="error-text">{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="login-email">
+                        <i data-lucide="mail" style="width:16px;height:16px;"></i>
+                        Email Address
+                    </label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                    <span class="field-error">{{ form.email.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">
+                        <i data-lucide="lock" style="width:16px;height:16px;"></i>
+                        Password
+                    </label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                    <span class="field-error">{{ form.password.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full" id="login-submit">
+                    <i data-lucide="log-in" style="width:18px;height:18px;"></i>
+                    Log In
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="{% url 'accounts:register' %}">Create one here</a></p>
+            </div>
+        </div>
+    </div>
+    <div class="auth-bg-art">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+    </div>
+</div>
+{% endblock %}

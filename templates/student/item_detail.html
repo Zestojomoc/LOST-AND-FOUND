@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ item.item_name }} — {% if site_settings %}{{ site_settings.system_name }}{% else %}Campus Lost & Found{% endif %}{% endblock %}
+{% block nav_browse %}active{% endblock %}
+{% block page_title %}Item Details{% endblock %}
+
+{% block content %}
+<div class="detail-page">
+    <a href="{% url 'items:browse_items' %}" class="back-link">
+        <i data-lucide="arrow-left" style="width:16px;height:16px;"></i> Back to Browse
+    </a>
+
+    <div class="detail-layout">
+        <!-- Image Section -->
+        <div class="detail-image-section">
+            <div class="detail-image">
+                {% if item.image %}
+                <img src="{{ item.image.url }}" alt="{{ item.item_name }}">
+                {% else %}
+                <div class="detail-image-placeholder">
+                    <i data-lucide="package" style="width:64px;height:64px;"></i>
+                    <span>No photo available</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Info Section -->
+        <div class="detail-info-section">
+            <div class="detail-header">
+                <span class="status-pill status-{{ item.status }} status-pill-lg">{{ item.status_label }}</span>
+                <h1 class="detail-title">{{ item.item_name }}</h1>
+            </div>
+
+            <div class="detail-meta-grid">
+                <div class="detail-meta-item">
+                    <i data-lucide="tag" style="width:18px;height:18px;"></i>
+                    <div>
+                        <span class="meta-label">Category</span>
+                        <span class="meta-value">{{ item.category|default:"Uncategorized" }}</span>
+                    </div>
+                </div>
+                <div class="detail-meta-item">
+                    <i data-lucide="map-pin" style="width:18px;height:18px;"></i>
+                    <div>
+                        <span class="meta-label">Found At</span>
+                        <span class="meta-value">{{ item.location_found|default:"Unknown" }}</span>
+                    </div>
+                </div>
+                <div class="detail-meta-item">
+                    <i data-lucide="calendar" style="width:18px;height:18px;"></i>
+                    <div>
+                        <span class="meta-label">Date Found</span>
+                        <span class="meta-value">{{ item.date_found|date:"F d, Y" }}</span>
+                    </div>
+                </div>
+                <div class="detail-meta-item">
+                    <i data-lucide="user" style="width:18px;height:18px;"></i>
+                    <div>
+                        <span class="meta-label">Found By</span>
+                        <span class="meta-value">{{ item.finder.full_name }}</span>
+                    </div>
+                </div>
+                <div class="detail-meta-item">
+                    <i data-lucide="phone" style="width:18px;height:18px;"></i>
+                    <div>
+                        <span class="meta-label">Contact</span>
+                        <span class="meta-value">{{ item.contact_info }}</span>
+                    </div>
+                </div>
+                <div class="detail-meta-item">
+                    <i data-lucide="clock" style="width:18px;height:18px;"></i>
+                    <div>
+                        <span class="meta-label">Posted</span>
+                        <span class="meta-value">{{ item.created_at|date:"M d, Y · h:i A" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-description">
+                <h3>Description</h3>
+                <p>{{ item.description }}</p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="detail-actions">
+                {% if item.status == 'available' and item.finder != request.user and not user_has_claimed %}
+                <a href="{% url 'items:submit_claim' item.pk %}" class="btn btn-primary btn-lg">
+                    <i data-lucide="hand" style="width:18px;height:18px;"></i>
+                    Claim This Item
+                </a>
+                {% elif user_has_claimed %}
+                <div class="detail-notice info">
+                    <i data-lucide="info" style="width:18px;height:18px;"></i>
+                    You have already submitted a claim for this item. Check your <a href="{% url 'items:my_claims' %}">claims page</a> for updates.
+                </div>
+                {% elif item.finder == request.user %}
+                <div class="detail-notice info">
+                    <i data-lucide="info" style="width:18px;height:18px;"></i>
+                    You posted this item. {{ claims_count }} claim{{ claims_count|pluralize }} received so far.
+                </div>
+                {% elif item.status == 'pending_claim' %}
+                <div class="detail-notice warning">
+                    <i data-lucide="clock" style="width:18px;height:18px;"></i>
+                    This item has a pending claim being reviewed.
+                </div>
+                {% elif item.status == 'returned' %}
+                <div class="detail-notice success">
+                    <i data-lucide="check-circle" style="width:18px;height:18px;"></i>
+                    This item has been successfully returned to its owner.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

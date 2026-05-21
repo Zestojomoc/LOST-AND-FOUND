@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Items — {% if site_settings %}{{ site_settings.system_name }}{% else %}Campus Lost & Found{% endif %}{% endblock %}
+{% block nav_browse %}active{% endblock %}
+{% block page_title %}Browse Found Items{% endblock %}
+
+{% block content %}
+<div class="browse-layout">
+    <!-- Search & Filter Bar -->
+    <div class="search-filter-bar">
+        <form method="GET" class="search-form" id="search-form">
+            <div class="search-input-wrap">
+                <i data-lucide="search" style="width:18px;height:18px;"></i>
+                <input type="text" name="q" value="{{ query }}" placeholder="Search by item name or description..." class="search-input" id="search-input">
+                {% if query %}
+                <a href="{% url 'items:browse_items' %}" class="search-clear" title="Clear search">
+                    <i data-lucide="x" style="width:16px;height:16px;"></i>
+                </a>
+                {% endif %}
+            </div>
+            <div class="filter-row">
+                <select name="category" class="filter-select" id="filter-category">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"d" %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+                <select name="location" class="filter-select" id="filter-location">
+                    <option value="">All Locations</option>
+                    {% for loc in locations %}
+                    <option value="{{ loc.id }}" {% if selected_location == loc.id|stringformat:"d" %}selected{% endif %}>{{ loc.name }}</option>
+                    {% endfor %}
+                </select>
+                <input type="date" name="date_from" value="{{ date_from }}" class="filter-input" placeholder="From date" id="filter-date-from">
+                <input type="date" name="date_to" value="{{ date_to }}" class="filter-input" placeholder="To date" id="filter-date-to">
+                <button type="submit" class="btn btn-primary btn-sm" id="filter-submit">
+                    <i data-lucide="filter" style="width:15px;height:15px;"></i> Filter
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Info -->
+    <div class="results-info">
+        <span>{{ total_results }} item{{ total_results|pluralize }} found</span>
+        {% if query %}<span class="results-query">for "{{ query }}"</span>{% endif %}
+    </div>
+
+    <!-- Items Grid -->
+    {% if page_obj %}
+    <div class="items-grid items-grid-browse">
+        {% for item in page_obj %}
+        <a href="{% url 'items:item_detail' item.pk %}" class="item-card-link">
+            <div class="item-card">
+                <div class="item-card-img">
+                    {% if item.image %}
+                    <img src="{{ item.image.url }}" alt="{{ item.item_name }}">
+                    {% else %}
+                    <div class="item-card-placeholder">
+                        <i data-lucide="package"></i>
+                    </div>
+                    {% endif %}
+                    <span class="status-pill status-{{ item.status }}">{{ item.status_label }}</span>
+                </div>
+                <div class="item-card-body">
+                    <h3 class="item-card-name">{{ item.item_name }}</h3>
+                    <p class="item-card-desc">{{ item.description|truncatewords:15 }}</p>
+                    <div class="item-card-meta">
+                        <span><i data-lucide="tag" style="width:13px;height:13px;"></i> {{ item.category }}</span>
+                        <span><i data-lucide="map-pin" style="width:13px;height:13px;"></i> {{ item.location_found }}</span>
+                    </div>
+                    <div class="item-card-footer">
+                        <span class="item-card-date"><i data-lucide="calendar" style="width:13px;height:13px;"></i> {{ item.date_found|date:"M d, Y" }}</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}&category={{ selected_category|default:'' }}&location={{ selected_location|default:'' }}" class="page-link">
+            <i data-lucide="chevron-left" style="width:16px;height:16px;"></i> Prev
+        </a>
+        {% endif %}
+        <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&q={{ query }}&category={{ selected_category|default:'' }}&location={{ selected_location|default:'' }}" class="page-link">
+            Next <i data-lucide="chevron-right" style="width:16px;height:16px;"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+        <i data-lucide="search-x" style="width:48px;height:48px;"></i>
+        <h3>No items found</h3>
+        <p>{% if query %}No results for "{{ query }}". Try adjusting your search or filters.{% else %}There are no available items yet. Check back later!{% endif %}</p>
+        {% if query %}
+        <a href="{% url 'items:browse_items' %}" class="btn btn-primary">Clear Filters</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

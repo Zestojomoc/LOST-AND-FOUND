@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if site_settings %}{{ site_settings.system_name }}{% else %}Campus Lost & Found{% endif %} — Find What's Lost{% endblock %}
+
+{% block body %}
+<div class="landing-page">
+    <!-- Navigation -->
+    <nav class="landing-nav">
+        <div class="landing-nav-inner">
+            <div class="landing-logo">
+                {% if site_settings and site_settings.logo %}
+                <img src="{{ site_settings.logo.url }}" alt="Logo" class="logo-img">
+                {% else %}
+                <div class="logo-icon">
+                    <i data-lucide="search" style="width:22px;height:22px;"></i>
+                </div>
+                {% endif %}
+                <span class="logo-text">{% if site_settings %}{{ site_settings.system_name }}{% else %}Campus Lost & Found{% endif %}</span>
+            </div>
+            <div class="landing-nav-links">
+                <a href="{% url 'accounts:login' %}" class="btn btn-ghost">Log In</a>
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary">Sign Up</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-bg-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i data-lucide="shield-check" style="width:16px;height:16px;"></i>
+                Trusted Campus Item Recovery
+            </div>
+            <h1 class="hero-title">Lost Something?<br>We'll Help You <span class="text-accent">Find It</span></h1>
+            <p class="hero-subtitle">A safe place for students to report found items, search for lost belongings, and reconnect with what matters. Join your campus community in helping each other out.</p>
+            <div class="hero-actions">
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">
+                    <i data-lucide="user-plus" style="width:18px;height:18px;"></i>
+                    Get Started
+                </a>
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-lg">
+                    <i data-lucide="log-in" style="width:18px;height:18px;"></i>
+                    Log In
+                </a>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span class="hero-stat-number">{{ available_count }}</span>
+                    <span class="hero-stat-label">Items Available</span>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <span class="hero-stat-number">{{ returned_count }}</span>
+                    <span class="hero-stat-label">Items Returned</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works">
+        <div class="section-container">
+            <h2 class="section-title">How It Works</h2>
+            <p class="section-subtitle">A simple 3-step process to reunite you with your belongings</p>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <div class="step-icon">
+                        <i data-lucide="camera"></i>
+                    </div>
+                    <h3>Report a Found Item</h3>
+                    <p>Found something on campus? Post it with a photo, description, and location. Help someone find what they lost.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <div class="step-icon">
+                        <i data-lucide="search"></i>
+                    </div>
+                    <h3>Search & Browse</h3>
+                    <p>Looking for a lost item? Search by keyword, category, or location. Filter results to find exactly what you need.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <div class="step-icon">
+                        <i data-lucide="check-circle"></i>
+                    </div>
+                    <h3>Claim & Recover</h3>
+                    <p>Spot your item? Submit a claim with proof of ownership. Once verified by staff, you'll get it back safe and sound.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recent Items Preview -->
+    {% if recent_items %}
+    <section class="recent-preview">
+        <div class="section-container">
+            <h2 class="section-title">Recently Found Items</h2>
+            <p class="section-subtitle">These items were recently found on campus. Could one of them be yours?</p>
+            <div class="items-preview-grid">
+                {% for item in recent_items %}
+                <div class="preview-card">
+                    <div class="preview-card-img">
+                        {% if item.image %}
+                        <img src="{{ item.image.url }}" alt="{{ item.item_name }}">
+                        {% else %}
+                        <div class="preview-card-placeholder">
+                            <i data-lucide="package"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="preview-card-body">
+                        <h4>{{ item.item_name }}</h4>
+                        <div class="preview-card-meta">
+                            <span><i data-lucide="map-pin" style="width:14px;height:14px;"></i> {{ item.location_found }}</span>
+                            <span><i data-lucide="calendar" style="width:14px;height:14px;"></i> {{ item.date_found|date:"M d, Y" }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="section-cta">
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary">
+                    Sign Up to View All Items
+                    <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+        <div class="section-container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="logo-icon" style="width:32px;height:32px;">
+                        <i data-lucide="search" style="width:18px;height:18px;"></i>
+                    </div>
+                    <span>{% if site_settings %}{{ site_settings.system_name }}{% else %}Campus Lost & Found{% endif %}</span>
+                </div>
+                <p class="footer-text">Helping students and staff reconnect with their lost belongings. Built with care for the campus community.</p>
+            </div>
+        </div>
+    </footer>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sign Up — {% if site_settings %}{{ site_settings.system_name }}{% else %}Campus Lost & Found{% endif %}{% endblock %}
+
+{% block body %}
+<div class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <a href="{% url 'landing' %}" class="auth-logo">
+                    {% if site_settings and site_settings.logo %}
+                    <img src="{{ site_settings.logo.url }}" alt="Logo" class="logo-img">
+                    {% else %}
+                    <div class="logo-icon">
+                        <i data-lucide="search" style="width:24px;height:24px;"></i>
+                    </div>
+                    {% endif %}
+                </a>
+                <h1>Create Account</h1>
+                <p>Join the campus community and help find lost items</p>
+            </div>
+
+            <form method="POST" class="auth-form" id="register-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {% for error in form.non_field_errors %}
+                    <p class="error-text">{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="register-fullname">
+                        <i data-lucide="user" style="width:16px;height:16px;"></i>
+                        Full Name
+                    </label>
+                    {{ form.full_name }}
+                    {% if form.full_name.errors %}
+                    <span class="field-error">{{ form.full_name.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="register-email">
+                        <i data-lucide="mail" style="width:16px;height:16px;"></i>
+                        Email Address
+                    </label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                    <span class="field-error">{{ form.email.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="register-studentid">
+                        <i data-lucide="id-card" style="width:16px;height:16px;"></i>
+                        Student ID
+                    </label>
+                    {{ form.student_id }}
+                    {% if form.student_id.errors %}
+                    <span class="field-error">{{ form.student_id.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="register-password">
+                            <i data-lucide="lock" style="width:16px;height:16px;"></i>
+                            Password
+                        </label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                        <span class="field-error">{{ form.password.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password-confirm">
+                            <i data-lucide="lock" style="width:16px;height:16px;"></i>
+                            Confirm Password
+                        </label>
+                        {{ form.password_confirm }}
+                        {% if form.password_confirm.errors %}
+                        <span class="field-error">{{ form.password_confirm.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full" id="register-submit">
+                    <i data-lucide="user-plus" style="width:18px;height:18px;"></i>
+                    Create Account
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a href="{% url 'accounts:login' %}">Log in here</a></p>
+            </div>
+        </div>
+    </div>
+    <div class="auth-bg-art">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+    </div>
+</div>
+{% endblock %}

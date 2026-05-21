@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Claim Item — {% if site_settings %}{{ site_settings.system_name }}{% else %}Campus Lost & Found{% endif %}{% endblock %}
+{% block nav_browse %}active{% endblock %}
+{% block page_title %}Submit Claim Request{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <a href="{% url 'items:item_detail' item.pk %}" class="back-link">
+        <i data-lucide="arrow-left" style="width:16px;height:16px;"></i> Back to Item
+    </a>
+
+    <div class="form-card">
+        <div class="form-card-header">
+            <div class="form-card-icon" style="background: var(--accent-light);">
+                <i data-lucide="hand" style="color: var(--accent);"></i>
+            </div>
+            <div>
+                <h2>Claim: {{ item.item_name }}</h2>
+                <p>Provide proof that this item belongs to you. An admin will review your claim.</p>
+            </div>
+        </div>
+
+        <!-- Item Summary -->
+        <div class="claim-item-summary">
+            <div class="claim-item-img">
+                {% if item.image %}
+                <img src="{{ item.image.url }}" alt="{{ item.item_name }}">
+                {% else %}
+                <div class="item-card-placeholder" style="width:80px;height:80px;">
+                    <i data-lucide="package"></i>
+                </div>
+                {% endif %}
+            </div>
+            <div class="claim-item-info">
+                <h3>{{ item.item_name }}</h3>
+                <p><i data-lucide="map-pin" style="width:14px;height:14px;"></i> {{ item.location_found }} · {{ item.date_found|date:"M d, Y" }}</p>
+            </div>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="item-form" id="claim-form">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="claim-proof">
+                    <i data-lucide="file-text" style="width:16px;height:16px;"></i>
+                    Proof of Ownership <span class="required">*</span>
+                </label>
+                {{ form.proof_description }}
+                <span class="field-hint">Describe how you can prove this is yours — include purchase details, serial numbers, contents, distinguishing marks, etc.</span>
+                {% if form.proof_description.errors %}<span class="field-error">{{ form.proof_description.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="claim-image">
+                    <i data-lucide="image" style="width:16px;height:16px;"></i>
+                    Supporting Photo (optional)
+                </label>
+                <div class="file-upload-area" id="file-upload-area">
+                    <div class="file-upload-content">
+                        <i data-lucide="upload-cloud" style="width:32px;height:32px;"></i>
+                        <p>Upload a photo as evidence</p>
+                        <span class="file-upload-hint">Receipt, serial number photo, etc.</span>
+                    </div>
+                    {{ form.proof_image }}
+                    <div class="file-preview" id="file-preview" style="display:none;">
+                        <img src="" alt="Preview" id="file-preview-img">
+                        <button type="button" class="file-remove" id="file-remove">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+                </div>
+                {% if form.proof_image.errors %}<span class="field-error">{{ form.proof_image.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'items:item_detail' item.pk %}" class="btn btn-ghost">Cancel</a>
+                <button type="submit" class="btn btn-primary" id="claim-submit">
+                    <i data-lucide="send" style="width:16px;height:16px;"></i>
+                    Submit Claim
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

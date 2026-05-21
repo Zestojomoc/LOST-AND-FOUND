@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}Appearance Settings — {% if site_settings %}{{ site_settings.system_name }}{% else %}Campus Lost & Found{% endif %}{% endblock %}
+{% block nav_admin_appearance %}active{% endblock %}
+{% block page_title %}Appearance Settings{% endblock %}
+
+{% block content %}
+<div class="appearance-page">
+    <div class="appearance-layout">
+        <!-- Settings Form -->
+        <div class="card appearance-form-card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <i data-lucide="palette" style="width:20px;height:20px;"></i>
+                    Customize Appearance
+                </h2>
+            </div>
+            <form method="POST" enctype="multipart/form-data" class="appearance-form" id="appearance-form">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="settings-name"><i data-lucide="type" style="width:16px;height:16px;"></i> System Name</label>
+                    {{ form.system_name }}
+                </div>
+
+                <div class="form-group">
+                    <label for="settings-logo"><i data-lucide="image" style="width:16px;height:16px;"></i> System Logo</label>
+                    {% if current_settings.logo %}
+                    <div class="current-logo">
+                        <img src="{{ current_settings.logo.url }}" alt="Current Logo" class="current-logo-img">
+                        <span>Current logo</span>
+                    </div>
+                    {% endif %}
+                    {{ form.logo }}
+                </div>
+
+                <div class="form-group">
+                    <label for="settings-theme"><i data-lucide="moon" style="width:16px;height:16px;"></i> Theme Mode</label>
+                    {{ form.theme_mode }}
+                </div>
+
+                <div class="color-grid">
+                    <div class="color-group">
+                        <label for="settings-bg-color">Background</label>
+                        <div class="color-picker-wrap">
+                            {{ form.background_color }}
+                            <span class="color-value" id="bg-color-value">{{ current_settings.background_color }}</span>
+                        </div>
+                    </div>
+                    <div class="color-group">
+                        <label for="settings-primary-color">Primary</label>
+                        <div class="color-picker-wrap">
+                            {{ form.primary_color }}
+                            <span class="color-value" id="primary-color-value">{{ current_settings.primary_color }}</span>
+                        </div>
+                    </div>
+                    <div class="color-group">
+                        <label for="settings-accent-color">Accent</label>
+                        <div class="color-picker-wrap">
+                            {{ form.accent_color }}
+                            <span class="color-value" id="accent-color-value">{{ current_settings.accent_color }}</span>
+                        </div>
+                    </div>
+                    <div class="color-group">
+                        <label for="settings-text-color">Text</label>
+                        <div class="color-picker-wrap">
+                            {{ form.text_color }}
+                            <span class="color-value" id="text-color-value">{{ current_settings.text_color }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-ghost" id="reset-preview">Reset Preview</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i data-lucide="save" style="width:16px;height:16px;"></i>
+                        Save Settings
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Live Preview -->
+        <div class="card appearance-preview-card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <i data-lucide="eye" style="width:20px;height:20px;"></i>
+                    Live Preview
+                </h2>
+            </div>
+            <div class="preview-window" id="preview-window">
+                <div class="preview-sidebar">
+                    <div class="preview-logo-area">
+                        <div class="preview-logo-circle"></div>
+                        <div class="preview-logo-text"></div>
+                    </div>
+                    <div class="preview-nav-items">
+                        <div class="preview-nav-item active"></div>
+                        <div class="preview-nav-item"></div>
+                        <div class="preview-nav-item"></div>
+                        <div class="preview-nav-item"></div>
+                    </div>
+                </div>
+                <div class="preview-main">
+                    <div class="preview-topbar"></div>
+                    <div class="preview-content">
+                        <div class="preview-stats">
+                            <div class="preview-stat-card"></div>
+                            <div class="preview-stat-card"></div>
+                            <div class="preview-stat-card"></div>
+                        </div>
+                        <div class="preview-card-area">
+                            <div class="preview-card-block"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const bgInput = document.getElementById('settings-bg-color');
+    const primaryInput = document.getElementById('settings-primary-color');
+    const accentInput = document.getElementById('settings-accent-color');
+    const textInput = document.getElementById('settings-text-color');
+    const themeInput = document.getElementById('settings-theme');
+    const previewWindow = document.getElementById('preview-window');
+
+    const originalValues = {
+        bg: bgInput.value,
+        primary: primaryInput.value,
+        accent: accentInput.value,
+        text: textInput.value,
+        theme: themeInput.value,
+    };
+
+    function updatePreview() {
+        const bg = bgInput.value;
+        const primary = primaryInput.value;
+        const accent = accentInput.value;
+        const text = textInput.value;
+        const theme = themeInput.value;
+
+        // Update CSS variables live
+        document.documentElement.style.setProperty('--primary', primary);
+        document.documentElement.style.setProperty('--accent', accent);
+        document.documentElement.style.setProperty('--bg', bg);
+        document.documentElement.style.setProperty('--text', text);
+
+        // Update theme
+        document.documentElement.setAttribute('data-theme', theme);
+
+        // Update preview window
+        previewWindow.style.setProperty('--prev-bg', bg);
+        previewWindow.style.setProperty('--prev-primary', primary);
+        previewWindow.style.setProperty('--prev-accent', accent);
+        previewWindow.style.setProperty('--prev-text', text);
+
+        // Update color value labels
+        document.getElementById('bg-color-value').textContent = bg;
+        document.getElementById('primary-color-value').textContent = primary;
+        document.getElementById('accent-color-value').textContent = accent;
+        document.getElementById('text-color-value').textContent = text;
+    }
+
+    bgInput.addEventListener('input', updatePreview);
+    primaryInput.addEventListener('input', updatePreview);
+    accentInput.addEventListener('input', updatePreview);
+    textInput.addEventListener('input', updatePreview);
+    themeInput.addEventListener('change', updatePreview);
+
+    document.getElementById('reset-preview').addEventListener('click', function() {
+        bgInput.value = originalValues.bg;
+        primaryInput.value = originalValues.primary;
+        accentInput.value = originalValues.accent;
+        textInput.value = originalValues.text;
+        themeInput.value = originalValues.theme;
+        updatePreview();
+    });
+
+    // Initialize preview
+    updatePreview();
+});
+</script>
+{% endblock %}

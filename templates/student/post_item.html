@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Post Found Item — {% if site_settings %}{{ site_settings.system_name }}{% else %}Campus Lost & Found{% endif %}{% endblock %}
+{% block nav_post %}active{% endblock %}
+{% block page_title %}Post a Found Item{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <div class="form-card">
+        <div class="form-card-header">
+            <div class="form-card-icon">
+                <i data-lucide="plus-circle"></i>
+            </div>
+            <div>
+                <h2>Report a Found Item</h2>
+                <p>Fill in the details below to help reunite this item with its owner.</p>
+            </div>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="item-form" id="post-item-form">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="form-errors">
+                {% for error in form.non_field_errors %}
+                <p class="error-text">{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="item-name">
+                    <i data-lucide="type" style="width:16px;height:16px;"></i>
+                    Item Name <span class="required">*</span>
+                </label>
+                {{ form.item_name }}
+                {% if form.item_name.errors %}<span class="field-error">{{ form.item_name.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="item-category">
+                        <i data-lucide="tag" style="width:16px;height:16px;"></i>
+                        Category <span class="required">*</span>
+                    </label>
+                    {{ form.category }}
+                    {% if form.category.errors %}<span class="field-error">{{ form.category.errors.0 }}</span>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="item-location">
+                        <i data-lucide="map-pin" style="width:16px;height:16px;"></i>
+                        Location Found <span class="required">*</span>
+                    </label>
+                    {{ form.location_found }}
+                    {% if form.location_found.errors %}<span class="field-error">{{ form.location_found.errors.0 }}</span>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="item-description">
+                    <i data-lucide="align-left" style="width:16px;height:16px;"></i>
+                    Description <span class="required">*</span>
+                </label>
+                {{ form.description }}
+                {% if form.description.errors %}<span class="field-error">{{ form.description.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="item-date">
+                        <i data-lucide="calendar" style="width:16px;height:16px;"></i>
+                        Date Found <span class="required">*</span>
+                    </label>
+                    {{ form.date_found }}
+                    {% if form.date_found.errors %}<span class="field-error">{{ form.date_found.errors.0 }}</span>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="item-contact">
+                        <i data-lucide="phone" style="width:16px;height:16px;"></i>
+                        Contact Info <span class="required">*</span>
+                    </label>
+                    {{ form.contact_info }}
+                    {% if form.contact_info.errors %}<span class="field-error">{{ form.contact_info.errors.0 }}</span>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="item-image">
+                    <i data-lucide="image" style="width:16px;height:16px;"></i>
+                    Item Photo
+                </label>
+                <div class="file-upload-area" id="file-upload-area">
+                    <div class="file-upload-content">
+                        <i data-lucide="upload-cloud" style="width:32px;height:32px;"></i>
+                        <p>Drag & drop an image here or <span class="file-upload-link">browse</span></p>
+                        <span class="file-upload-hint">PNG, JPG up to 5MB</span>
+                    </div>
+                    {{ form.image }}
+                    <div class="file-preview" id="file-preview" style="display:none;">
+                        <img src="" alt="Preview" id="file-preview-img">
+                        <button type="button" class="file-remove" id="file-remove">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+                </div>
+                {% if form.image.errors %}<span class="field-error">{{ form.image.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'items:my_posts' %}" class="btn btn-ghost">Cancel</a>
+                <button type="submit" class="btn btn-primary" id="post-item-submit">
+                    <i data-lucide="send" style="width:16px;height:16px;"></i>
+                    Submit for Review
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

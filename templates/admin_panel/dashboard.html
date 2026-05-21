@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard — {% if site_settings %}{{ site_settings.system_name }}{% else %}Campus Lost & Found{% endif %}{% endblock %}
+{% block nav_admin_dash %}active{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <!-- Stats Row -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-primary">
+                <i data-lucide="package"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number">{{ total_items }}</span>
+                <span class="stat-label">Total Items</span>
+            </div>
+        </div>
+        <div class="stat-card stat-card-highlight">
+            <div class="stat-icon stat-icon-warning">
+                <i data-lucide="clock"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number">{{ pending_items }}</span>
+                <span class="stat-label">Pending Approval</span>
+            </div>
+        </div>
+        <div class="stat-card stat-card-highlight">
+            <div class="stat-icon stat-icon-accent">
+                <i data-lucide="clipboard-list"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number">{{ pending_claims }}</span>
+                <span class="stat-label">Pending Claims</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-success">
+                <i data-lucide="check-circle"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number">{{ returned_items }}</span>
+                <span class="stat-label">Returned</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-info">
+                <i data-lucide="users"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number">{{ active_students }}</span>
+                <span class="stat-label">Active Students</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-columns">
+        <!-- Recent Items -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Recent Items</h2>
+                <a href="{% url 'dashboard:manage_items' %}" class="btn btn-sm btn-ghost">View All</a>
+            </div>
+            {% if recent_items %}
+            <div class="mini-list">
+                {% for item in recent_items %}
+                <div class="mini-list-item">
+                    <div class="mini-list-left">
+                        {% if item.image %}
+                        <img src="{{ item.image.url }}" alt="" class="table-thumb">
+                        {% else %}
+                        <div class="table-thumb-placeholder"><i data-lucide="package" style="width:16px;height:16px;"></i></div>
+                        {% endif %}
+                        <div>
+                            <span class="mini-list-title">{{ item.item_name }}</span>
+                            <span class="mini-list-sub">by {{ item.finder.full_name }}</span>
+                        </div>
+                    </div>
+                    <span class="status-pill status-{{ item.status }}">{{ item.status_label }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state-sm">
+                <p>No items posted yet.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Recent Activity</h2>
+                <a href="{% url 'dashboard:activity_logs' %}" class="btn btn-sm btn-ghost">View All</a>
+            </div>
+            {% if recent_logs %}
+            <div class="activity-list">
+                {% for log in recent_logs %}
+                <div class="activity-item">
+                    <div class="activity-dot"></div>
+                    <div class="activity-content">
+                        <span class="activity-action">{{ log.action }}</span>
+                        <span class="activity-desc">{{ log.description|truncatewords:12 }}</span>
+                        <span class="activity-time">{{ log.created_at|timesince }} ago</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state-sm">
+                <p>No activity recorded yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
